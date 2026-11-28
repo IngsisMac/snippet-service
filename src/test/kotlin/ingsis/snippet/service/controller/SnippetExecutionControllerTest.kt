@@ -2,6 +2,7 @@ package ingsis.snippet.service.controller
 
 import ingsis.snippet.service.config.SecurityConfig
 import ingsis.snippet.service.service.SnippetExecutionService
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
@@ -37,10 +38,17 @@ class SnippetExecutionControllerTest {
     @MockBean
     private lateinit var executionService: SnippetExecutionService
 
+    private lateinit var snippetId: UUID
+    private lateinit var executionId: UUID
+
+    @BeforeEach
+    fun setUp() {
+        snippetId = UUID.randomUUID()
+        executionId = UUID.randomUUID()
+    }
+
     @Test
     fun shouldStartExecutionWithEnvAndWithoutBody() {
-        val snippetId = UUID.randomUUID()
-        val executionId = UUID.randomUUID()
         whenever(executionService.start(snippetId, "auth0|123", mapOf("KEY" to "VAL"))).thenReturn(executionId)
         whenever(executionService.start(snippetId, "auth0|123", emptyMap())).thenReturn(executionId)
 
@@ -63,8 +71,6 @@ class SnippetExecutionControllerTest {
 
     @Test
     fun shouldStreamExecutionOutputWithSseHeaders() {
-        val snippetId = UUID.randomUUID()
-        val executionId = UUID.randomUUID()
         whenever(executionService.stream(eq(snippetId), eq("auth0|123"), eq(executionId), any())).thenAnswer {
             val sink = it.getArgument<(InputStream) -> Unit>(3)
             sink(ByteArrayInputStream("event: output\ndata: hello\n\n".toByteArray()))
@@ -88,9 +94,6 @@ class SnippetExecutionControllerTest {
 
     @Test
     fun shouldSubmitInputAndCancelExecution() {
-        val snippetId = UUID.randomUUID()
-        val executionId = UUID.randomUUID()
-
         mockMvc
             .perform(
                 post("/api/snippets/$snippetId/executions/$executionId/input")
