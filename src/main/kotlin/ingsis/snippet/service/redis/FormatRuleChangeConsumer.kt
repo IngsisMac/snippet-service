@@ -99,9 +99,24 @@ class FormatRuleChangeConsumer(
                         org.slf4j.MDC.get(ingsis.snippet.service.tracing.CorrelationIdFilter.CORRELATION_ID_KEY) ?: "",
                 )
             formatRequestProducer.emit(request)
+            logFormatRequest(snippet, rulesVersion, rules)
         } catch (ex: Exception) {
             logger.error("Failed to process format for snippet {}: {}", snippet.id, ex.message, ex)
         }
+    }
+
+    private fun logFormatRequest(
+        snippet: Snippet,
+        rulesVersion: Int,
+        rules: String,
+    ) {
+        logger.info(
+            "Published format-request snippet={} name=\"{}\" v{} rules={}",
+            snippet.id,
+            snippet.name.replace('\r', ' ').replace('\n', ' '),
+            rulesVersion,
+            rules,
+        )
     }
 
     @Suppress("TooGenericExceptionCaught")
