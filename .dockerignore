@@ -1,0 +1,3 @@
+# El Dockerfile solo copia el jar que arma la CI; el resto no entra al contexto.
+*
+!build/libs/app.jar
