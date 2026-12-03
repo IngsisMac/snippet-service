@@ -97,10 +97,24 @@ class RuleChangeConsumer(
             }
             val request = buildLintRequest(snippet, content, rulesVersion, rules)
             lintRequestProducer.emit(request)
-            logger.info("Published lint-request snippet={} v{}", snippet.id, rulesVersion)
+            logLintRequest(snippet, rulesVersion, rules)
         } catch (ex: Exception) {
             logger.error("Failed to process lint for snippet {}: {}", snippet.id, ex.message, ex)
         }
+    }
+
+    private fun logLintRequest(
+        snippet: Snippet,
+        rulesVersion: Int,
+        rules: String,
+    ) {
+        logger.info(
+            "Published lint-request snippet={} name=\"{}\" v{} rules={}",
+            snippet.id,
+            snippet.name.replace('\r', ' ').replace('\n', ' '),
+            rulesVersion,
+            rules,
+        )
     }
 
     private fun buildLintRequest(
